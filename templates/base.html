@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}College AI Chatbot - Admin Area{% endblock %}</title>
+    <!-- Fonts and style imports -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <!-- Toast Messages -->
+    <div class="toast-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="toast toast-{{ category }}">
+                        <span class="toast-icon">
+                            {% if category == 'success' %}
+                                🟢
+                            {% elif category == 'error' %}
+                                🔴
+                            {% else %}
+                                🟡
+                            {% endif %}
+                        </span>
+                        <div class="toast-content">{{ message }}</div>
+                        <button class="toast-close">&times;</button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <div class="admin-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <span class="logo-icon">🏛️</span>
+                    <div>
+                        <h4 style="color: white; line-height: 1.1;">EduBot Admin</h4>
+                        <span style="font-size: 0.7rem; color: rgba(255,255,255,0.6); font-weight: normal;">Management Control</span>
+                    </div>
+                </div>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li>
+                    <a href="{{ url_for('dashboard') }}" class="sidebar-link {% if request.path == url_for('dashboard') %}active{% endif %}">
+                        <span>📊</span> Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('faqs_list') }}" class="sidebar-link {% if request.path == url_for('faqs_list') or request.path.startswith('/faqs/') %}active{% endif %}">
+                        <span>❓</span> Manage FAQs
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('chat_history') }}" class="sidebar-link {% if request.path == url_for('chat_history') or request.path.startswith('/chat-history/') %}active{% endif %}">
+                        <span>💬</span> Chat History
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <a href="{{ url_for('index') }}" class="sidebar-link" target="_blank" style="background: rgba(255,255,255,0.08); border-radius: var(--radius-sm);">
+                    <span>🌐</span> View College Site
+                </a>
+                <div class="admin-profile" style="margin-top: 0.5rem;">
+                    <div class="admin-avatar">👨‍💼</div>
+                    <div class="admin-info">
+                        <h5>{{ session.get('admin_username', 'Administrator') }}</h5>
+                        <span>Active Session</span>
+                    </div>
+                </div>
+                <a href="{{ url_for('logout') }}" class="logout-btn-sidebar" style="margin-top: 0.5rem; padding-left: 0.25rem;">
+                    <span>🚪</span> Log Out
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Body -->
+        <main class="main-content">
+            <!-- Top Navbar -->
+            <header class="top-navbar">
+                <div class="navbar-left">
+                    <button id="mobile-toggle" class="mobile-toggle">☰</button>
+                    <h2 class="page-title">{% block page_title %}Dashboard{% endblock %}</h2>
+                </div>
+                <div class="navbar-right">
+                    <span style="font-size: 0.85rem; color: var(--text-muted);">
+                        🕒 Server Time: <strong style="color: var(--text-main);">{{ datetime.now().strftime('%b %d, %Y') if datetime else '2026-06-20' }}</strong>
+                    </span>
+                </div>
+            </header>
+
+            <!-- Dashboard Content -->
+            <section class="admin-body">
+                {% block content %}{% endblock %}
+            </section>
+        </main>
+    </div>
+
+    <!-- Frontend scripts -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

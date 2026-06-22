@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal Login - College Chatbot</title>
+    <!-- CSS and Fonts -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-body">
+    <!-- Toast Messages -->
+    <div class="toast-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="toast toast-{{ category }}">
+                        <span class="toast-icon">
+                            {% if category == 'success' %}🟢{% elif category == 'error' %}🔴{% else %}🟡{% endif %}
+                        </span>
+                        <div class="toast-content">{{ message }}</div>
+                        <button class="toast-close">&times;</button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Centered login card -->
+    <div class="login-card">
+        <div class="login-header">
+            <div class="logo-container">
+                <span class="logo-icon" style="font-size: 2.25rem;">🏛️</span>
+            </div>
+            <h2 style="font-size: 1.5rem; margin-top: 0.5rem; color: var(--primary);">Management Console</h2>
+            <p>Enter your administrator credentials to login.</p>
+        </div>
+
+        <form action="{{ url_for('login') }}" method="POST">
+            <div class="form-group" style="text-align: left;">
+                <label for="username" class="form-label">Username</label>
+                <input type="text" id="username" name="username" class="form-input" placeholder="admin" required autocomplete="username">
+            </div>
+
+            <div class="form-group" style="text-align: left; margin-bottom: 2rem;">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" id="password" name="password" class="form-input" placeholder="••••••••" required autocomplete="current-password">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-accent" style="width: 100%; padding: 0.75rem;">
+                🔐 Secure Access
+            </button>
+        </form>
+
+        <a href="{{ url_for('index') }}" class="login-back-link">
+            ← Return to College Home Page
+        </a>
+    </div>
+
+    <!-- Script for toasts -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

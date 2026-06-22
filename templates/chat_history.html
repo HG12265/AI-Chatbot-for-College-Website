@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Chat Logs - College AI Chatbot{% endblock %}
+{% block page_title %}Visitor Conversation Logs{% endblock %}
+
+{% block content %}
+<!-- Filtering & Actions Bar -->
+<div class="filter-bar">
+    <!-- Search Query -->
+    <div class="filter-search">
+        <input type="text" id="chat-search-input" class="form-input" placeholder="🔍 Search logs by user message or bot responses...">
+    </div>
+    
+    <!-- Category Filter -->
+    <div class="filter-select">
+        <select id="chat-category-filter" class="form-select">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+                <option value="{{ cat }}">{{ cat }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- Confidence Level Filter -->
+    <div class="filter-select">
+        <select id="chat-confidence-filter" class="form-select">
+            <option value="">All Confidence Levels</option>
+            <option value="high">High Confidence (>= 70%)</option>
+            <option value="mid">Mid Confidence (45% - 70%)</option>
+            <option value="low">Low Confidence / Fallback (< 45%)</option>
+            <option value="fallback">Fallback Only (Unanswered)</option>
+        </select>
+    </div>
+
+    <!-- Export Button -->
+    <a href="{{ url_for('export_chat_csv') }}" class="btn btn-secondary btn-filter-action" style="padding: 0.625rem 1.25rem;">
+        📥 Export CSV
+    </a>
+</div>
+
+<!-- Chat Log Table Card -->
+<div class="table-card">
+    <div class="responsive-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th style="width: 150px;">Date & Time</th>
+                    <th style="width: 250px;">User Question</th>
+                    <th style="width: 320px;">Bot Response</th>
+                    <th style="width: 140px;">Matched Category</th>
+                    <th style="width: 120px;">Confidence Score</th>
+                    <th style="width: 120px;">Match Status</th>
+                    <th style="width: 120px; text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for chat in chats %}
+                    <tr class="chat-table-row" data-category="{{ chat.matched_category if chat.matched_category else '' }}" data-confidence="{{ chat.confidence_score }}" data-fallback="{{ chat.is_fallback }}">
+                        <td style="font-size: 0.8rem; color: var(--text-muted);">{{ chat.created_at }}</td>
+                        <td class="chat-q-cell" style="font-weight: 500;">{{ chat.user_question }}</td>
+                        <td class="chat-r-cell" style="font-size: 0.85rem; color: var(--text-muted);">{{ chat.bot_response }}</td>
+                        <td>
+                            {% if chat.matched_category %}
+                                <span class="badge badge-accent">{{ chat.matched_category }}</span>
+                            {% else %}
+                                <span style="color: var(--text-muted); font-size: 0.8rem;">None</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if chat.is_fallback == 1 %}
+                                <span class="badge badge-danger">0.00%</span>
+                            {% else %}
+                                <span class="badge {% if chat.confidence_score >= 70.0 %}badge-success{% else %}badge-warning{% endif %}">
+                                    {{ chat.confidence_score }}%
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if chat.is_fallback == 1 %}
+                                <span class="badge badge-danger">Fallback</span>
+                            {% else %}
+                                <span class="badge badge-success">Matched</span>
+                            {% endif %}
+                        </td>
+                        <td class="actions-cell" style="text-align: right; justify-content: flex-end;">
+                            <!-- Create FAQ if fallback / unanswered -->
+                            {% if chat.is_fallback == 1 or chat.confidence_score < 50.0 %}
+                                <a href="{{ url_for('create_faq_from_query', id=chat.id) }}" class="action-icon-btn btn-toggle" title="Create FAQ from this query">
+                                    ⚙️
+                                </a>
+                            {% endif %}
+                            <!-- Delete Log Row -->
+                            <button class="action-icon-btn btn-delete" onclick="confirmDelete(event, 'Are you sure you want to permanently delete this chat history record?', '{{ url_for('delete_chat', id=chat.id) }}')" title="Delete Chat Log">
+                                🗑️
+                            </button>
+                        </td>
+                    </tr>
+                {% endfor %}
+                
+                <!-- Client Side Filter Empty Row -->
+                <tr id="chat-empty-row" style="display: none;">
+                    <td colspan="7">
+                        <div class="empty-state">
+                            <div class="empty-icon">🔎</div>
+                            <h4>No chat logs found</h4>
+                            <p>Try resetting the search terms, category choices, or confidence range selections.</p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Server Side Empty State -->
+    {% if not chats %}
+        <div class="empty-state">
+            <div class="empty-icon">💬</div>
+            <h4>No conversations logged yet</h4>
+            <p>Once visitors begin sending messages to the college chatbot, logs will compile here in real-time.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>State College - AI Portal & Campus Guide</title>
+    <!-- CSS and Fonts -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <!-- Toast Messages -->
+    <div class="toast-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="toast toast-{{ category }}">
+            <span class="toast-icon">
+                {% if category == 'success' %}🟢{% elif category == 'error' %}🔴{% else %}🟡{% endif %}
+            </span>
+            <div class="toast-content">{{ message }}</div>
+            <button class="toast-close">&times;</button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Navigation Bar -->
+    <nav class="landing-nav">
+        <div class="logo-container">
+            <span class="logo-icon">🏛️</span>
+            <div>
+                <span
+                    style="display: block; font-size: 1.15rem; font-weight: 800; line-height: 1; color: var(--primary);">STATE
+                    COLLEGE</span>
+                <span
+                    style="font-size: 0.65rem; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">AI
+                    Guidance Center</span>
+            </div>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#hero">Home</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#admission">Admission Guide</a></li>
+            <li><a href="#inquiry">Quick Inquiry</a></li>
+            <li><a href="{{ url_for('login') }}" class="btn btn-secondary"
+                    style="padding: 0.4rem 1rem; font-size: 0.8rem;">Admin Login</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="hero" class="hero">
+        <div class="hero-content">
+            <span class="hero-badge">✨ Smart Campus Initiative</span>
+            <h1>Your Guide to Academic Success</h1>
+            <p>Welcome to State College's AI-Powered Information Hub. Connect instantly with our college assistant to
+                get instant offline answers regarding admissions, fees, hostel rooms, placements, and campus rules.</p>
+            <div class="hero-actions">
+                <button id="hero-chat-btn" class="btn btn-secondary" data-query="How to apply for admission?">
+                    💬 Chat with Assistant
+                </button>
+                <a href="#features" class="btn btn-secondary">Learn More</a>
+            </div>
+        </div>
+        <div class="hero-image-container">
+            <div class="hero-img-box">
+                <h3 style="margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                    🎓 <span>Admission Open 2026</span>
+                </h3>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+                    Explore our undergraduate and postgraduate degree programs. Apply today to secure your merit
+                    scholarships.
+                </p>
+                <div class="academic-stats">
+                    <div class="stat-item">
+                        <h3>95%</h3>
+                        <p>Placements Rate</p>
+                    </div>
+                    <div class="stat-item">
+                        <h3>15+</h3>
+                        <p>Expert Programs</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="landing-section" style="background: white;">
+        <div class="section-header">
+            <h2>Campus Virtual Assistant</h2>
+            <p>Our smart chatbot matches your questions with our official FAQ database to provide accurate, verified
+                information instantly without hallucinating.</p>
+        </div>
+        <div class="features-grid">
+            <div class="card feature-card">
+                <div class="feature-icon-wrapper">🛡️</div>
+                <h3>100% Reliable Answers</h3>
+                <p>Answers are grounded strictly in the official college FAQ database to ensure no false fees or numbers
+                    are generated.</p>
+            </div>
+            <div class="card feature-card">
+                <div class="feature-icon-wrapper">⚡</div>
+                <h3>Instant Responses</h3>
+                <p>Get answers in real-time, whether you're querying from a desktop, tablet, or smartphone.</p>
+            </div>
+            <div class="card feature-card">
+                <div class="feature-icon-wrapper">📑</div>
+                <h3>Multi-Topic Support</h3>
+                <p>Ask about eligibility criteria, necessary document certificates, library timings, transport routes,
+                    and more.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Admission Section -->
+    <section id="admission" class="landing-section" style="background: var(--bg-primary);">
+        <div
+            style="max-width: 800px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center;">
+            <div>
+                <h2 style="font-size: 2rem; margin-bottom: 1rem;">Seamless Admission Guidance</h2>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem;">
+                    Starting your college application can feel overwhelming. Our AI Chatbot makes it easy. Ask the bot
+                    about documents required, application deadlines, and tuition packages.
+                </p>
+                <ul
+                    style="list-style: none; display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.9rem; font-weight: 500;">
+                    <li>✓ Pre-screen your eligibility requirements</li>
+                    <li>✓ Complete step-by-step document checklists</li>
+                    <li>✓ Learn about financial aid & sports quotas</li>
+                </ul>
+            </div>
+            <div>
+                <div class="card" style="background: white; box-shadow: var(--shadow-lg);">
+                    <h3 style="margin-bottom: 1rem;">Popular Questions</h3>
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <button class="btn btn-secondary landing-chip" data-query="What is the admission fee?"
+                            style="justify-content: flex-start;">💵 Tuition Fee Structure</button>
+                        <button class="btn btn-secondary landing-chip" data-query="Are there hostel facilities?"
+                            style="justify-content: flex-start;">🏠 Hostel Accommodations</button>
+                        <button class="btn btn-secondary landing-chip" data-query="What is the placement record?"
+                            style="justify-content: flex-start;">💼 Placement Statistics</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Inquiry Box -->
+    <section id="inquiry" class="landing-section" style="background: white;">
+        <div class="quick-inquiry-box">
+            <h2>Have a Question Right Now?</h2>
+            <p>Click any of the topics below to open the AI Chatbot and receive verified responses instantly.</p>
+            <div class="chips-container-landing">
+                <button class="landing-chip" data-query="What is the admission process?">Admission</button>
+                <button class="landing-chip" data-query="What courses are offered?">Courses</button>
+                <button class="landing-chip" data-query="What is the fee structure?">Fees</button>
+                <button class="landing-chip" data-query="Are hostels available?">Hostel</button>
+                <button class="landing-chip" data-query="Are there scholarships?">Scholarships</button>
+                <button class="landing-chip" data-query="What are the library hours?">Library</button>
+                <button class="landing-chip" data-query="Who can I contact?">Contact Info</button>
+                <button class="landing-chip" data-query="What documents are needed?">Required Documents</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="landing-footer">
+        <div>
+            <span class="footer-logo">🏛️ State College</span>
+            <p style="font-size: 0.75rem; margin-top: 0.25rem;">© 2026 All Rights Reserved.</p>
+        </div>
+        <div>
+            <a href="{{ url_for('login') }}"
+                style="color: var(--text-muted); text-decoration: none; font-weight: 500;">Admin Management Portal</a>
+        </div>
+    </footer>
+
+    <!-- ==================== FLOATING CHATBOT WIDGET ==================== -->
+    <!-- FAB Activator Button -->
+    <button id="chatbot-fab" class="chatbot-fab" title="Chat with AI College Assistant">
+        💬
+    </button>
+
+    <!-- Chat window overlay popup -->
+    <div id="chat-window" class="chat-window {% if start_open %}open{% endif %}">
+        <div class="chat-header">
+            <div class="bot-avatar-wrapper">
+                🤖
+                <span class="online-indicator"></span>
+            </div>
+            <div class="chat-header-info">
+                <h4>College Assistant</h4>
+                <span>Active Online</span>
+            </div>
+            <button id="chat-close-btn" class="chat-close-btn" title="Close chat">&times;</button>
+        </div>
+
+        <div id="chat-messages" class="chat-messages">
+            <div class="message-bubble msg-bot">
+                Hello! Welcome to our College AI Assistant. Ask me anything about admissions, course details, tuition
+                fees, eligibility, hostel, transport, or placement. Or select a popular question below:
+            </div>
+        </div>
+
+        <!-- Chips Row -->
+        <div class="chat-chips-area">
+            <span class="chips-title">Suggested Topics</span>
+            <div class="chips-scroll">
+                <button class="query-chip" data-query="What is the admission process?">Admission</button>
+                <button class="query-chip" data-query="What courses are offered?">Courses</button>
+                <button class="query-chip" data-query="What is the tuition fee?">Fees</button>
+                <button class="query-chip" data-query="Are there hostel facilities?">Hostel</button>
+                <button class="query-chip" data-query="Are there scholarships?">Scholarships</button>
+                <button class="query-chip" data-query="What is the placement record?">Placement</button>
+                <button class="query-chip" data-query="How to contact the college?">Contact Details</button>
+                <button class="query-chip" data-query="What documents are required?">Documents</button>
+            </div>
+        </div>
+
+        <!-- Input Bar -->
+        <div class="chat-input-form">
+            <input type="text" id="chat-input" class="chat-input" placeholder="Ask a question..." autocomplete="off">
+            <button id="chat-send-btn" class="chat-send-btn" title="Send Message">
+                ➤
+            </button>
+        </div>
+    </div>
+
+    <!-- Frontend Script -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+
+</html>

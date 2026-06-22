@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - College AI Chatbot{% endblock %}
+{% block page_title %}Dashboard & Analytics{% endblock %}
+
+{% block content %}
+<!-- KPI Metric Cards Grid -->
+<div class="kpi-grid">
+    <!-- Card 1: Total FAQs -->
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-label">Total FAQs</div>
+            <div class="kpi-value">{{ total_faqs }}</div>
+        </div>
+        <div class="kpi-icon-box kpi-blue">❓</div>
+    </div>
+    
+    <!-- Card 2: Active FAQs -->
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-label">Active FAQs</div>
+            <div class="kpi-value">{{ active_faqs }}</div>
+        </div>
+        <div class="kpi-icon-box kpi-green">🟢</div>
+    </div>
+
+    <!-- Card 3: Total Chats -->
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-label">Total Chats Logged</div>
+            <div class="kpi-value">{{ total_chats }}</div>
+        </div>
+        <div class="kpi-icon-box kpi-cyan">💬</div>
+    </div>
+
+    <!-- Card 4: Today's Chats -->
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-label">Today's Chats</div>
+            <div class="kpi-value">{{ today_chats }}</div>
+        </div>
+        <div class="kpi-icon-box kpi-blue">📅</div>
+    </div>
+
+    <!-- Card 5: Unanswered / Fallbacks -->
+    <div class="kpi-card {% if unanswered_queries > 0 %}kpi-card-border-red{% endif %}">
+        <div>
+            <div class="kpi-label">Unanswered Fallbacks</div>
+            <div class="kpi-value" style="{% if unanswered_queries > 0 %}color: var(--danger);{% endif %}">{{ unanswered_queries }}</div>
+        </div>
+        <div class="kpi-icon-box kpi-red">⚠️</div>
+    </div>
+
+    <!-- Card 6: Low Confidence -->
+    <div class="kpi-card {% if low_confidence_queries > 0 %}kpi-card-border-amber{% endif %}">
+        <div>
+            <div class="kpi-label">Low Confidence Chats</div>
+            <div class="kpi-value" style="{% if low_confidence_queries > 0 %}color: var(--warning);{% endif %}">{{ low_confidence_queries }}</div>
+        </div>
+        <div class="kpi-icon-box kpi-amber">📉</div>
+    </div>
+</div>
+
+<!-- Quick Action Control Cards -->
+<div class="card" style="margin-bottom: 1.5rem; padding: 1rem 1.5rem;">
+    <h4 style="font-size: 0.9rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.75rem; letter-spacing: 0.5px;">Quick Actions</h4>
+    <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+        <a href="{{ url_for('add_faq') }}" class="btn btn-primary">➕ Add New FAQ</a>
+        <a href="{{ url_for('chat_history') }}" class="btn btn-secondary">🔎 Audit Chat Logs</a>
+        <a href="{{ url_for('export_chat_csv') }}" class="btn btn-secondary">📥 Export Chat History CSV</a>
+        <a href="{{ url_for('export_faqs_csv') }}" class="btn btn-secondary">📥 Export FAQ Database CSV</a>
+    </div>
+</div>
+
+<!-- Main Subgrid Sections -->
+<div class="dashboard-subgrid">
+    <!-- Left Column: Recent Chats -->
+    <div class="card">
+        <div class="dashboard-card-header">
+            <h3>Recent Chat Logs</h3>
+            <a href="{{ url_for('chat_history') }}" style="font-size: 0.8rem; font-weight: 600; color: var(--accent); text-decoration: none;">View All →</a>
+        </div>
+        
+        {% if recent_chats %}
+            <div class="recent-chat-list">
+                {% for chat in recent_chats %}
+                    <div class="recent-chat-item">
+                        <div class="chat-bubble-avatar c-user">👤</div>
+                        <div class="chat-bubble-info">
+                            <div class="question">{{ chat.user_question }}</div>
+                            <div class="answer">{{ chat.bot_response }}</div>
+                            <div class="chat-bubble-meta">
+                                <span>📅 {{ chat.created_at }}</span>
+                                <span>•</span>
+                                <span class="badge {% if chat.is_fallback == 1 %}badge-danger{% elif chat.confidence_score >= 70 %}badge-success{% else %}badge-warning{% endif %}">
+                                    {% if chat.is_fallback == 1 %}Fallback{% else %}Score: {{ chat.confidence_score }}%{% endif %}
+                                </span>
+                                {% if chat.matched_category %}
+                                    <span>•</span>
+                                    <span class="badge badge-accent">{{ chat.matched_category }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">💬</div>
+                <h4>No chat records found</h4>
+                <p>Chat logs will appear here as visitors interact with the homepage chatbot widget.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Right Column: Analytics & Insights -->
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <!-- Insight Card -->
+        <div class="card ai-insights-panel">
+            <div class="dashboard-card-header" style="border-bottom-color: rgba(8, 145, 178, 0.15);">
+                <h3 style="color: var(--accent); display: flex; align-items: center; gap: 0.5rem;">
+                    💡 <span>AI Performance Insights</span>
+                </h3>
+            </div>
+            <div class="insights-list">
+                <div class="insight-item" style="border-left-color: var(--primary);">
+                    <span>📈</span>
+                    <div>
+                        <strong>Matching Quality:</strong> Average confidence score of correctly matched queries is <strong>{{ avg_confidence }}%</strong>.
+                    </div>
+                </div>
+                {% for insight in insights %}
+                    <div class="insight-item">
+                        <span>ℹ️</span>
+                        <div>{{ insight }}</div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Most Asked Categories -->
+        <div class="card">
+            <div class="dashboard-card-header">
+                <h3>Top Queried Categories</h3>
+            </div>
+            {% if most_asked_categories %}
+                <div class="category-stat-list">
+                    {% set max_count = most_asked_categories[0]['count'] if most_asked_categories else 1 %}
+                    {% for cat in most_asked_categories %}
+                        {% set pct = (cat.count / max_count * 100)|round(0)|int %}
+                        <div class="category-stat-item">
+                            <span class="category-name">{{ cat.matched_category }}</span>
+                            <div class="category-bar-wrapper">
+                                <div class="category-bar" style="width: {{ pct }}%;"></div>
+                            </div>
+                            <span class="category-count">{{ cat.count }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state" style="padding: 2rem 1rem;">
+                    <p style="font-size: 0.85rem;">No category data yet. Let users ask more questions to see top metrics.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Unanswered & Low Confidence Action panel -->
+<div class="card">
+    <div class="dashboard-card-header">
+        <h3>Unresolved Queries Requiring Attention</h3>
+        <span style="font-size: 0.75rem; color: var(--text-muted);">These questions triggered chatbot fallbacks or low confidence matching.</span>
+    </div>
+    
+    {% if low_conf_actions %}
+        <div class="responsive-table-wrapper">
+            <table class="action-table">
+                <thead>
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>User Question</th>
+                        <th>Confidence Score</th>
+                        <th>Status</th>
+                        <th style="text-align: right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for query in low_conf_actions %}
+                        <tr>
+                            <td>{{ query.created_at }}</td>
+                            <td style="font-weight: 500;">"{{ query.user_question }}"</td>
+                            <td>
+                                <span class="badge {% if query.confidence_score < 45.0 %}badge-danger{% else %}badge-warning{% endif %}">
+                                    {{ query.confidence_score }}%
+                                </span>
+                            </td>
+                            <td>
+                                {% if query.confidence_score < 45.0 %}
+                                    <span class="badge badge-danger">Unanswered Fallback</span>
+                                {% else %}
+                                    <span class="badge badge-warning">Low Confidence Match</span>
+                                {% endif %}
+                            </td>
+                            <td style="text-align: right;">
+                                <a href="{{ url_for('create_faq_from_query', id=query.id) }}" class="btn btn-secondary" style="padding: 0.25rem 0.75rem; font-size: 0.75rem; border-radius: var(--radius-sm);">
+                                    ⚙️ Create FAQ
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state" style="padding: 2rem 1rem;">
+            <p style="font-size: 0.85rem; color: var(--success); font-weight: 500;">🎉 No unresolved fallback queries! All queries have matched with high confidence.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage FAQs - College AI Chatbot{% endblock %}
+{% block page_title %}Frequently Asked Questions (FAQ) Database{% endblock %}
+
+{% block content %}
+<!-- Filtering & Actions Bar -->
+<div class="filter-bar">
+    <!-- Search -->
+    <div class="filter-search">
+        <input type="text" id="faq-search-input" class="form-input" placeholder="🔍 Search by question, answer text, or keywords...">
+    </div>
+    
+    <!-- Category Filter -->
+    <div class="filter-select">
+        <select id="faq-category-filter" class="form-select">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+                <option value="{{ cat }}">{{ cat }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- Status Filter -->
+    <div class="filter-select">
+        <select id="faq-status-filter" class="form-select">
+            <option value="">All Statuses</option>
+            <option value="Active">Active Only</option>
+            <option value="Inactive">Inactive Only</option>
+        </select>
+    </div>
+
+    <!-- Create FAQ btn -->
+    <a href="{{ url_for('add_faq') }}" class="btn btn-primary btn-filter-action" style="padding: 0.625rem 1.25rem;">
+        ➕ Add FAQ
+    </a>
+</div>
+
+<!-- FAQ Table Display -->
+<div class="table-card">
+    <div class="responsive-table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th style="width: 80px;">ID</th>
+                    <th style="width: 140px;">Category</th>
+                    <th style="width: 300px;">Question</th>
+                    <th style="width: 320px;">Answer Preview</th>
+                    <th style="width: 120px;">Status</th>
+                    <th style="width: 150px; text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for faq in faqs %}
+                    <tr class="faq-table-row" data-category="{{ faq.category }}" data-status="{{ faq.status }}">
+                        <td><strong>#{{ faq.id }}</strong></td>
+                        <td>
+                            <span class="badge badge-accent">{{ faq.category }}</span>
+                        </td>
+                        <td class="faq-q-cell">{{ faq.question }}</td>
+                        <td class="faq-a-cell">{{ faq.answer }}</td>
+                        <td class="faq-status-cell">
+                            <span class="badge {% if faq.status == 'Active' %}badge-success{% else %}badge-danger{% endif %}">
+                                {{ faq.status }}
+                            </span>
+                        </td>
+                        <td class="actions-cell" style="text-align: right; justify-content: flex-end;">
+                            <!-- Toggle status -->
+                            <a href="{{ url_for('toggle_faq', id=faq.id) }}" class="action-icon-btn btn-toggle" title="Toggle Active/Inactive">
+                                {% if faq.status == 'Active' %}📴{% else %}🔛{% endif %}
+                            </a>
+                            <!-- Edit -->
+                            <a href="{{ url_for('edit_faq', id=faq.id) }}" class="action-icon-btn" title="Edit FAQ">
+                                ✏️
+                            </a>
+                            <!-- Delete -->
+                            <button class="action-icon-btn btn-delete" onclick="confirmDelete(event, 'Are you sure you want to permanently delete FAQ #{{ faq.id }}? This action cannot be undone.', '{{ url_for('delete_faq', id=faq.id) }}')" title="Delete FAQ">
+                                🗑️
+                            </button>
+                        </td>
+                        <!-- Hidden Cell for JS Searching -->
+                        <td class="faq-k-cell" style="display: none;">{{ faq.keywords }}</td>
+                    </tr>
+                {% endfor %}
+                
+                <!-- Client Side Filter Empty Row -->
+                <tr id="faq-empty-row" style="display: none;">
+                    <td colspan="6">
+                        <div class="empty-state">
+                            <div class="empty-icon">🔎</div>
+                            <h4>No FAQs match your search criteria</h4>
+                            <p>Try resetting the search bar, category dropdown, or status filters to find your FAQ items.</p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Server Side Empty State -->
+    {% if not faqs %}
+        <div class="empty-state">
+            <div class="empty-icon">❓</div>
+            <h4>Your FAQ database is empty</h4>
+            <p>Add frequently asked questions to train your chatbot widget and help students retrieve correct facts.</p>
+            <a href="{{ url_for('add_faq') }}" class="btn btn-primary">Add First FAQ</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
